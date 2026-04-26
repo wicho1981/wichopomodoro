@@ -1,0 +1,12 @@
+# Windows
+Thumbs.db
+desktop.ini
+
+# Ejecutables y archivos pesados de shimeji
+img/shimejis/rapunzel shimeji-braided/*.exe
+img/shimejis/rapunzel shimeji-braided/*.jar
+img/shimejis/rapunzel shimeji-braided/lib/
+
+# Node (por si acaso usas algo después)
+node_modules/
+.env

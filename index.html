@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pomodoro Timer</title>
+    <link rel="icon" type="image/png" href="img/shimejis/icon.png">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-rose-100 p-4 overflow-hidden">
+
+    <!-- Contenedor principal del Pomodoro (AHORA MOVIBLE) -->
+    <main id="pomodoro-main" class="window-frame bg-[#FDF2E2] border-2 border-black rounded-lg shadow-custom overflow-hidden w-full max-w-sm sm:max-w-md">
+        
+        <header id="main-title-bar" class="title-bar bg-[#FBE2C3] px-4 py-2 border-b-2 border-black flex justify-between items-center">
+            <h1 class="font-bold text-lg">POMODORO TIMER</h1>
+            <div class="flex items-center space-x-2">
+                <div class="w-4 h-4 rounded-full border-2 border-black"></div>
+                <div class="w-4 h-4 rounded-full border-2 border-black"></div>
+                <div class="w-4 h-4 rounded-full border-2 border-black"></div>
+            </div>
+        </header>
+
+        <div class="p-6">
+            <section class="flex justify-center space-x-2 mb-4">
+                <button id="btn-mode-pomodoro" class="btn-mode">Pomodoro</button>
+                <button id="btn-mode-shortBreak" class="btn-mode">Descanso Corto</button>
+                <button id="btn-mode-longBreak" class="btn-mode">Descanso Largo</button>
+            </section>
+            <section class="text-center mb-2">
+                <div id="time-display" class="text-7xl md:text-8xl font-bold">25:00</div>
+                <div id="phase-indicator" class="text-lg text-gray-600 font-bold h-6"></div>
+            </section>
+            <section class="flex justify-center space-x-4 mb-6">
+                <button id="start-pause-btn" class="btn-custom bg-rose-300 w-24 h-12 flex items-center justify-center text-lg">EMPEZAR</button>
+                <button id="options-btn" class="btn-custom bg-sky-300 px-4 h-12 text-sm">OPCIONES</button>
+            </section>
+            <section class="grid grid-cols-3 gap-4">
+                <div id="visual-panel" class="col-span-2 btn-custom bg-lime-200 min-h-[150px] flex items-center justify-center p-4 cursor-pointer">
+                     <p id="phrase-display" class="text-center text-lime-800 font-semibold select-none"></p>
+                </div>
+                <aside class="col-span-1 flex flex-col space-y-3">
+                    <button id="sound-btn" class="btn-custom bg-purple-300 h-12 flex items-center justify-center">🎵</button>
+                    <button id="tasks-btn" class="btn-custom bg-purple-300 h-12 flex items-center justify-center">☑️</button>
+                    <button id="shimeji-btn" class="btn-custom bg-purple-300 h-12 flex items-center justify-center">
+                        <img src="img/shimejis/icon.png" alt="Shimeji Icon" class="w-6 h-6">
+                    </button>
+                </aside>
+            </section>
+        </div>
+    </main>
+    
+    <!-- (Reproductor y Opciones sin cambios) -->
+    <div id="music-player" class="window-frame bg-[#FDF2E2] border-2 border-black rounded-lg shadow-custom overflow-hidden w-full max-w-xs fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 hidden">
+        <header id="player-title-bar" class="title-bar bg-[#FBE2C3] px-3 py-1 border-b-2 border-black flex justify-between items-center">
+            <h2 class="font-bold text-base select-none">REPRODUCTOR</h2>
+            <button id="player-close-btn" class="font-bold text-lg leading-none select-none">✖</button>
+        </header>
+        <div class="p-4 flex flex-col items-center">
+            <p id="song-title" class="font-bold mb-2 truncate w-full text-center">Cargando...</p>
+            <div id="song-time" class="text-sm text-gray-600 mb-2">00:00 / 00:00</div>
+            <input id="progress-bar" type="range" value="0" step="1" class="w-full h-2 bg-gray-300 rounded-lg appearance-none cursor-pointer range-slider mb-3">
+            <div class="flex items-center justify-center space-x-4 mb-4">
+                <button id="prev-btn" class="btn-custom bg-purple-300 w-12 h-10 flex items-center justify-center text-xl">«</button>
+                <button id="player-play-pause-btn" class="btn-custom bg-rose-300 w-16 h-12 flex items-center justify-center text-2xl">▶</button>
+                <button id="next-btn" class="btn-custom bg-purple-300 w-12 h-10 flex items-center justify-center text-xl">»</button>
+            </div>
+            <div class="flex items-center w-full">
+                <span class="mr-2 text-lg">🔈</span>
+                <input id="volume-bar" type="range" min="0" max="1" step="0.01" value="1" class="w-full h-2 bg-gray-300 rounded-lg appearance-none cursor-pointer range-slider">
+            </div>
+        </div>
+    </div>
+    <div id="options-window" class="window-frame bg-[#FDF2E2] border-2 border-black rounded-lg shadow-custom overflow-hidden w-full max-w-xs fixed top-1/2 left-1/3 -translate-x-1/2 -translate-y-1/2 z-20 hidden">
+        <header id="options-title-bar" class="title-bar bg-[#FBE2C3] px-3 py-1 border-b-2 border-black flex justify-between items-center">
+            <h2 class="font-bold text-base select-none">OPCIONES DE TIEMPO</h2>
+            <button id="options-close-btn" class="font-bold text-lg leading-none select-none">✖</button>
+        </header>
+        <div class="p-4">
+            <form id="settings-form" class="space-y-4">
+                <div class="flex items-center justify-between"><label for="minutes-pomodoro" class="font-bold">Pomodoro (min):</label><input type="number" id="minutes-pomodoro" min="1" class="w-20 p-2 border-2 border-black rounded-md text-center"></div>
+                <div class="flex items-center justify-between"><label for="minutes-shortBreak" class="font-bold">Descanso Corto (min):</label><input type="number" id="minutes-shortBreak" min="1" class="w-20 p-2 border-2 border-black rounded-md text-center"></div>
+                <div class="flex items-center justify-between"><label for="minutes-longBreak" class="font-bold">Descanso Largo (min):</label><input type="number" id="minutes-longBreak" min="1" class="w-20 p-2 border-2 border-black rounded-md text-center"></div>
+                <button type="submit" class="btn-custom bg-lime-300 w-full py-2">Guardar</button>
+            </form>
+        </div>
+    </div>
+    
+    <div id="todo-list-window" class="window-frame bg-[#FDF2E2] border-2 border-black rounded-lg shadow-custom overflow-hidden fixed top-1/3 left-1/3 z-20 hidden">
+        <div class="resizer top-left"></div><div class="resizer top-right"></div><div class="resizer bottom-left"></div><div class="resizer bottom-right"></div>
+        <div class="resizer top"></div><div class="resizer bottom"></div><div class="resizer left"></div><div class="resizer right"></div>
+        <header id="todo-title-bar" class="title-bar bg-[#FBE2C3] px-3 py-1 border-b-2 border-black flex justify-between items-center">
+            <h2 class="font-bold text-base select-none">TO-DO LIST</h2>
+            <button id="todo-close-btn" class="font-bold text-lg leading-none select-none">✖</button>
+        </header>
+        <div class="p-4 h-full flex flex-col"><form id="add-task-form" class="flex space-x-2 mb-4"><input id="task-input" type="text" placeholder="Nueva tarea..." class="flex-grow p-2 border-2 border-black rounded-md focus:outline-none focus:ring-2 focus:ring-purple-400"><button type="submit" class="btn-custom bg-lime-300 px-4">+</button></form><ul id="task-list" class="space-y-2 flex-grow overflow-y-auto"></ul></div>
+    </div>
+
+    <div id="shimeji-container" class="hidden"><img src="img/shimejis/shime1.png" alt="Rapunzel Shimeji"></div>
+
+    <!-- NUEVO PIE DE PÁGINA -->
+    <footer class="fixed bottom-0 left-0 w-full text-center p-4">
+        <p class="text-xs text-gray-500 font-semibold">Esta aplicacion fue hecha con amor, te apoyo desde la distancia, te amo mi princesa by wicho</p>
+    </footer>
+
+    <script type="module" src="js/main.js" defer></script>
+</body>
+</html>
